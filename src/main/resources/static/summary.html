@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Tong ket hoc phan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
+  <link rel="stylesheet" href="/css/custom-theme.css" />
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/index.html?v=2"><strong>Quan ly dao tao</strong></a>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/index.html?v=2" class="brand-link">
+        <span class="brand-text fw-light">QL Dao Tao</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column">
+          <li class="nav-item"><a href="/index.html?v=2" class="nav-link"><i class="nav-icon bi bi-speedometer"></i><p>Dashboard</p></a></li>
+          <li class="nav-item"><a href="/students.html?v=2" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Quan ly sinh vien</p></a></li>
+          <li class="nav-item"><a href="/subjects.html?v=2" class="nav-link"><i class="nav-icon bi bi-journal-bookmark"></i><p>Quan ly mon hoc</p></a></li>
+          <li class="nav-item"><a href="/components.html?v=2" class="nav-link"><i class="nav-icon bi bi-diagram-3"></i><p>Thanh phan diem</p></a></li>
+          <li class="nav-item"><a href="/grade-entry.html?v=2" class="nav-link"><i class="nav-icon bi bi-pencil-square"></i><p>Nhap diem</p></a></li>
+          <li class="nav-item"><a href="/grades.html?v=2" class="nav-link"><i class="nav-icon bi bi-table"></i><p>Bang diem</p></a></li>
+          <li class="nav-item"><a href="/summary.html?v=2" class="nav-link active"><i class="nav-icon bi bi-clipboard-check"></i><p>Tong ket hoc phan</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <h3 class="mb-0">Tong ket hoc phan</h3>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Bang tong ket</h3></div>
+          <div class="card-body">
+            <div id="tableAlert" class="alert alert-danger d-none"></div>
+            <div class="mb-3">
+              <input
+                type="text"
+                id="studentSearch"
+                class="form-control"
+                placeholder="Tim theo ten hoac ma sinh vien..."
+                oninput="filterSummaries()"
+              />
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <select id="subjectFilter" class="form-select" onchange="filterSummaries()">
+                  <option value="">Tat ca mon hoc</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <select id="classFilter" class="form-select" onchange="filterSummaries()">
+                  <option value="">Tat ca lop hoc</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <select id="resultFilter" class="form-select" onchange="filterSummaries()">
+                  <option value="">Tat ca ket qua</option>
+                  <option value="Dat">Dat</option>
+                  <option value="Khong dat">Khong dat</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>Sinh vien</th>
+                    <th>Lop</th>
+                    <th>Mon hoc</th>
+                    <th>Diem TB</th>
+                    <th>Diem chu</th>
+                    <th>GPA</th>
+                    <th>Ket qua</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryTable"></tbody>
+              </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div id="pageInfo"></div>
+              <div class="btn-group">
+                <button class="btn btn-outline-primary btn-sm" onclick="prevPage()">Prev</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="nextPage()">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
+<script src="/adminlte/js/adminlte.js"></script>
+<script>
+let summaries = [];
+let filteredSummaries = [];
+let currentPage = 1;
+const pageSize = 10;
+
+function showAlert(message) {
+  const el = document.getElementById('tableAlert');
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+async function loadSummaries() {
+  const res = await fetch('/api/grades/summaries').catch(() => null);
+  if (!res || !res.ok) {
+    showAlert('Khong the tai bang tong ket');
+    return;
+  }
+  summaries = await res.json();
+  populateFilters();
+  filteredSummaries = summaries;
+  currentPage = 1;
+  renderTable();
+}
+
+function filterSummaries() {
+  const keyword = document.getElementById('studentSearch').value.trim().toLowerCase();
+  const subjectId = document.getElementById('subjectFilter').value;
+  const className = document.getElementById('classFilter').value;
+  const result = document.getElementById('resultFilter').value;
+
+  filteredSummaries = summaries.filter(s => {
+    const matchesKeyword = !keyword || (
+      (s.studentName || '').toLowerCase().includes(keyword) ||
+      (s.studentId || '').toLowerCase().includes(keyword)
+    );
+    const matchesSubject = !subjectId || s.subjectId === subjectId;
+    const matchesClass = !className || s.className === className;
+    const matchesResult = !result || (s.result || '') === result;
+    return matchesKeyword && matchesSubject && matchesClass && matchesResult;
+  });
+  currentPage = 1;
+  renderTable();
+}
+
+function populateFilters() {
+  const subjectFilter = document.getElementById('subjectFilter');
+  const classFilter = document.getElementById('classFilter');
+  const subjects = [...new Map(summaries.map(s => [s.subjectId, s.subjectName])).entries()]
+    .filter(([id]) => id)
+    .sort((a, b) => a[1].localeCompare(b[1], 'vi'));
+  const classes = [...new Set(summaries.map(s => s.className).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'vi'));
+
+  subjectFilter.innerHTML = '<option value="">Tat ca mon hoc</option>' +
+    subjects.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+  classFilter.innerHTML = '<option value="">Tat ca lop hoc</option>' +
+    classes.map(name => `<option value="${name}">${name}</option>`).join('');
+}
+
+function renderTable() {
+  const tbody = document.getElementById('summaryTable');
+  tbody.innerHTML = '';
+  const start = (currentPage - 1) * pageSize;
+  const pageItems = filteredSummaries.slice(start, start + pageSize);
+  for (const s of pageItems) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${s.studentName || ''}</td>
+      <td>${s.className || ''}</td>
+      <td>${s.subjectName || ''}</td>
+      <td>${s.totalScore ?? ''}</td>
+      <td>${s.letterGrade ?? ''}</td>
+      <td>${s.gpaValue ?? ''}</td>
+      <td>${s.result ?? ''}</td>
+    `;
+    tbody.appendChild(row);
+  }
+  const totalPages = Math.max(1, Math.ceil(filteredSummaries.length / pageSize));
+  document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${totalPages}`;
+}
+
+function prevPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable();
+  }
+}
+
+function nextPage() {
+  const totalPages = Math.max(1, Math.ceil(filteredSummaries.length / pageSize));
+  if (currentPage < totalPages) {
+    currentPage++;
+    renderTable();
+  }
+}
+
+loadSummaries();
+</script>
+</body>
+</html>

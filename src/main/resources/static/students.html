@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Quan ly sinh vien</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
+  <link rel="stylesheet" href="/css/custom-theme.css" />
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/index.html?v=2"><strong>Quan ly dao tao</strong></a>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/index.html?v=2" class="brand-link">
+        <span class="brand-text fw-light">QL Dao Tao</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column">
+          <li class="nav-item"><a href="/index.html?v=2" class="nav-link"><i class="nav-icon bi bi-speedometer"></i><p>Dashboard</p></a></li>
+          <li class="nav-item"><a href="/students.html?v=2" class="nav-link active"><i class="nav-icon bi bi-people"></i><p>Quan ly sinh vien</p></a></li>
+          <li class="nav-item"><a href="/subjects.html?v=2" class="nav-link"><i class="nav-icon bi bi-journal-bookmark"></i><p>Quan ly mon hoc</p></a></li>
+          <li class="nav-item"><a href="/components.html?v=2" class="nav-link"><i class="nav-icon bi bi-diagram-3"></i><p>Thanh phan diem</p></a></li>
+          <li class="nav-item"><a href="/grade-entry.html?v=2" class="nav-link"><i class="nav-icon bi bi-pencil-square"></i><p>Nhap diem</p></a></li>
+          <li class="nav-item"><a href="/grades.html?v=2" class="nav-link"><i class="nav-icon bi bi-table"></i><p>Bang diem</p></a></li>
+          <li class="nav-item"><a href="/summary.html?v=2" class="nav-link"><i class="nav-icon bi bi-clipboard-check"></i><p>Tong ket hoc phan</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <h3 class="mb-0">Quan ly sinh vien</h3>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Them / cap nhat sinh vien</h3></div>
+              <div class="card-body">
+                <div id="formAlert" class="alert alert-danger d-none"></div>
+                <div id="formSuccess" class="alert alert-success d-none"></div>
+                <input type="hidden" id="studentId" />
+                <div class="mb-3">
+                  <label class="form-label">Ten sinh vien</label>
+                  <input type="text" class="form-control" id="studentName" placeholder="Nguyen Van A" oninput="syncStudentEmail()" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-control" id="studentEmail" placeholder="tu dong theo ten@donga.edu.vn" />
+                  <div class="form-text">Mac dinh email se duoc tao theo dang ten@donga.edu.vn.</div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Lop hoc</label>
+                  <input type="text" class="form-control" id="studentClassName" placeholder="Tu dong gan lop" />
+                  <div class="form-text">De trong de he thong tu dong gan lop khi them sinh vien moi.</div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary" onclick="saveStudent()">Luu</button>
+                  <button class="btn btn-secondary" onclick="resetForm()">Lam moi</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">Danh sach sinh vien</h3>
+                <input type="text" id="searchInput" class="form-control w-50" placeholder="Tim theo ten hoac lop..." onkeyup="searchStudents()" />
+              </div>
+              <div class="card-body">
+                <div id="tableAlert" class="alert alert-danger d-none"></div>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped">
+                    <thead>
+                      <tr>
+                        <th>Ten</th>
+                        <th>Email</th>
+                        <th>Lop</th>
+                        <th>Hanh dong</th>
+                      </tr>
+                    </thead>
+                    <tbody id="studentTable"></tbody>
+                  </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div id="pageInfo"></div>
+                  <div class="btn-group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="prevPage()">Prev</button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="nextPage()">Next</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
+<script src="/adminlte/js/adminlte.js"></script>
+<script>
+const API = '/api/students';
+let students = [];
+let filtered = [];
+let currentPage = 1;
+const pageSize = 8;
+
+function showAlert(id, message) {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+function hideAlert(id) {
+  const el = document.getElementById(id);
+  el.classList.add('d-none');
+}
+
+function showSuccess(message) {
+  const el = document.getElementById('formSuccess');
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+async function loadStudents() {
+  hideAlert('tableAlert');
+  const res = await fetch(API).catch(() => null);
+  if (!res || !res.ok) {
+    showAlert('tableAlert', 'Khong the tai danh sach sinh vien');
+    return;
+  }
+  students = await res.json();
+  filtered = students;
+  currentPage = 1;
+  if (!document.getElementById('studentId').value) {
+    document.getElementById('studentClassName').value = suggestNextClassName();
+  }
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('studentTable');
+  tbody.innerHTML = '';
+  const start = (currentPage - 1) * pageSize;
+  const pageItems = filtered.slice(start, start + pageSize);
+  for (const s of pageItems) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${s.name || ''}</td>
+      <td>${s.email || ''}</td>
+      <td>${s.className || ''}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editStudent('${s.id}','${s.name}','${s.email}','${s.className || ''}')">Sua</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.id}')">Xoa</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  }
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${totalPages}`;
+}
+
+function prevPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable();
+  }
+}
+
+function nextPage() {
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  if (currentPage < totalPages) {
+    currentPage++;
+    renderTable();
+  }
+}
+
+function resetForm() {
+  document.getElementById('studentId').value = '';
+  document.getElementById('studentName').value = '';
+  document.getElementById('studentEmail').value = '';
+  document.getElementById('studentClassName').value = suggestNextClassName();
+  hideAlert('formAlert');
+  hideAlert('formSuccess');
+}
+
+function editStudent(id, name, email, className) {
+  document.getElementById('studentId').value = id;
+  document.getElementById('studentName').value = name;
+  document.getElementById('studentEmail').value = email;
+  document.getElementById('studentClassName').value = className;
+  hideAlert('formSuccess');
+}
+
+async function saveStudent() {
+  hideAlert('formAlert');
+  hideAlert('formSuccess');
+  const id = document.getElementById('studentId').value;
+  const name = document.getElementById('studentName').value.trim();
+  const email = document.getElementById('studentEmail').value.trim() || generateStudentEmail(name);
+  const className = document.getElementById('studentClassName').value.trim();
+
+  const payload = { name, email, className: className || suggestNextClassName() };
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API}/${id}` : API;
+
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(() => null);
+
+  if (!res || !res.ok) {
+    const err = res ? await res.json().catch(() => ({})) : {};
+    showAlert('formAlert', err.message || 'Luu sinh vien that bai');
+    return;
+  }
+
+  resetForm();
+  await loadStudents();
+  showSuccess(id ? 'Cap nhat sinh vien thanh cong' : 'Them sinh vien thanh cong');
+}
+
+async function deleteStudent(id) {
+  if (!confirm('Xac nhan xoa sinh vien?')) return;
+  const res = await fetch(`${API}/${id}`, { method: 'DELETE' }).catch(() => null);
+  if (!res || !res.ok) {
+    showAlert('tableAlert', 'Xoa sinh vien that bai');
+    return;
+  }
+  await loadStudents();
+}
+
+function searchStudents() {
+  const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (!keyword) {
+    filtered = students;
+  } else {
+    filtered = students.filter(s =>
+      (s.name || '').toLowerCase().includes(keyword) ||
+      (s.className || '').toLowerCase().includes(keyword)
+    );
+  }
+  currentPage = 1;
+  renderTable();
+}
+
+loadStudents();
+
+function syncStudentEmail() {
+  const studentId = document.getElementById('studentId').value;
+  if (studentId) {
+    return;
+  }
+  const name = document.getElementById('studentName').value.trim();
+  document.getElementById('studentEmail').value = name ? generateStudentEmail(name) : '';
+}
+
+function generateStudentEmail(name) {
+  const normalized = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/\s+/g, '');
+  return normalized ? `${normalized}@donga.edu.vn` : '';
+}
+
+function suggestNextClassName() {
+  const counts = new Map();
+  for (const student of students) {
+    const className = (student.className || '').trim();
+    if (!className) {
+      continue;
+    }
+    counts.set(className, (counts.get(className) || 0) + 1);
+  }
+
+  if (counts.size === 0) {
+    return 'CNTT01';
+  }
+
+  const classNumbers = [...counts.keys()]
+    .map(className => {
+      const match = className.match(/^CNTT(\d+)$/i);
+      return match ? parseInt(match[1], 10) : null;
+    })
+    .filter(number => Number.isInteger(number))
+    .sort((a, b) => a - b);
+
+  for (const classNumber of classNumbers) {
+    const className = `CNTT${String(classNumber).padStart(2, '0')}`;
+    if ((counts.get(className) || 0) < 10) {
+      return className;
+    }
+  }
+
+  const maxClassNumber = classNumbers[classNumbers.length - 1] || 0;
+  return `CNTT${String(maxClassNumber + 1).padStart(2, '0')}`;
+}
+</script>
+</body>
+</html>

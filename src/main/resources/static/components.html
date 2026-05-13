@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Thanh phan diem</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
+  <link rel="stylesheet" href="/css/custom-theme.css" />
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/index.html?v=2"><strong>Quan ly dao tao</strong></a>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/index.html?v=2" class="brand-link">
+        <span class="brand-text fw-light">QL Dao Tao</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column">
+          <li class="nav-item"><a href="/index.html?v=2" class="nav-link"><i class="nav-icon bi bi-speedometer"></i><p>Dashboard</p></a></li>
+          <li class="nav-item"><a href="/students.html?v=2" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Quan ly sinh vien</p></a></li>
+          <li class="nav-item"><a href="/subjects.html?v=2" class="nav-link"><i class="nav-icon bi bi-journal-bookmark"></i><p>Quan ly mon hoc</p></a></li>
+          <li class="nav-item"><a href="/components.html?v=2" class="nav-link active"><i class="nav-icon bi bi-diagram-3"></i><p>Thanh phan diem</p></a></li>
+          <li class="nav-item"><a href="/grade-entry.html?v=2" class="nav-link"><i class="nav-icon bi bi-pencil-square"></i><p>Nhap diem</p></a></li>
+          <li class="nav-item"><a href="/grades.html?v=2" class="nav-link"><i class="nav-icon bi bi-table"></i><p>Bang diem</p></a></li>
+          <li class="nav-item"><a href="/summary.html?v=2" class="nav-link"><i class="nav-icon bi bi-clipboard-check"></i><p>Tong ket hoc phan</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <h3 class="mb-0">Quan ly thanh phan diem</h3>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Them / cap nhat thanh phan</h3></div>
+              <div class="card-body">
+                <div id="formAlert" class="alert alert-danger d-none"></div>
+                <input type="hidden" id="componentId" />
+                <div class="mb-3">
+                  <label class="form-label">Ma thanh phan</label>
+                  <input type="text" class="form-control" id="componentCode" placeholder="CC" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Ten thanh phan</label>
+                  <input type="text" class="form-control" id="componentName" placeholder="Chuyen can" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Trong so (%)</label>
+                  <input type="number" class="form-control" id="componentWeight" min="0" max="100" value="10" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Trang thai</label>
+                  <select class="form-select" id="componentActive">
+                    <option value="true">Hoat dong</option>
+                    <option value="false">Ngung</option>
+                  </select>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary" onclick="saveComponent()">Luu</button>
+                  <button class="btn btn-secondary" onclick="resetForm()">Lam moi</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Danh sach thanh phan diem</h3>
+              </div>
+              <div class="card-body">
+                <div id="tableAlert" class="alert alert-danger d-none"></div>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped">
+                    <thead>
+                      <tr>
+                        <th>Ma</th>
+                        <th>Ten</th>
+                        <th>Trong so</th>
+                        <th>Trang thai</th>
+                        <th>Hanh dong</th>
+                      </tr>
+                    </thead>
+                    <tbody id="componentTable"></tbody>
+                  </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div id="pageInfo"></div>
+                  <div class="btn-group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="prevPage()">Prev</button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="nextPage()">Next</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
+<script src="/adminlte/js/adminlte.js"></script>
+<script>
+const API = '/api/grade-components';
+let components = [];
+let currentPage = 1;
+const pageSize = 8;
+
+function showAlert(id, message) {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+function hideAlert(id) {
+  document.getElementById(id).classList.add('d-none');
+}
+
+async function loadComponents() {
+  hideAlert('tableAlert');
+  const res = await fetch(API).catch(() => null);
+  if (!res || !res.ok) {
+    showAlert('tableAlert', 'Khong the tai danh sach thanh phan');
+    return;
+  }
+  components = await res.json();
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('componentTable');
+  tbody.innerHTML = '';
+  const start = (currentPage - 1) * pageSize;
+  const pageItems = components.slice(start, start + pageSize);
+  for (const c of pageItems) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${c.componentCode || ''}</td>
+      <td>${c.componentName || ''}</td>
+      <td>${c.weightPercentage || ''}%</td>
+      <td>${c.isActive ? 'Hoat dong' : 'Ngung'}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editComponent('${c.id}','${c.componentCode}','${c.componentName}','${c.weightPercentage}','${c.isActive}')">Sua</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteComponent('${c.id}')">Xoa</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  }
+  const totalPages = Math.max(1, Math.ceil(components.length / pageSize));
+  document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${totalPages}`;
+}
+
+function prevPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable();
+  }
+}
+
+function nextPage() {
+  const totalPages = Math.max(1, Math.ceil(components.length / pageSize));
+  if (currentPage < totalPages) {
+    currentPage++;
+    renderTable();
+  }
+}
+
+function resetForm() {
+  document.getElementById('componentId').value = '';
+  document.getElementById('componentCode').value = '';
+  document.getElementById('componentName').value = '';
+  document.getElementById('componentWeight').value = 10;
+  document.getElementById('componentActive').value = 'true';
+  hideAlert('formAlert');
+}
+
+function editComponent(id, code, name, weight, active) {
+  document.getElementById('componentId').value = id;
+  document.getElementById('componentCode').value = code;
+  document.getElementById('componentName').value = name;
+  document.getElementById('componentWeight').value = weight;
+  document.getElementById('componentActive').value = active;
+}
+
+async function saveComponent() {
+  hideAlert('formAlert');
+  const id = document.getElementById('componentId').value;
+  const payload = {
+    componentCode: document.getElementById('componentCode').value.trim(),
+    componentName: document.getElementById('componentName').value.trim(),
+    weightPercentage: parseFloat(document.getElementById('componentWeight').value),
+    isActive: document.getElementById('componentActive').value === 'true'
+  };
+
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API}/${id}` : API;
+
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(() => null);
+
+  if (!res || !res.ok) {
+    const err = res ? await res.json().catch(() => ({})) : {};
+    showAlert('formAlert', err.message || 'Luu thanh phan that bai');
+    return;
+  }
+
+  resetForm();
+  await loadComponents();
+}
+
+async function deleteComponent(id) {
+  if (!confirm('Xac nhan xoa thanh phan?')) return;
+  const res = await fetch(`${API}/${id}`, { method: 'DELETE' }).catch(() => null);
+  if (!res || !res.ok) {
+    showAlert('tableAlert', 'Xoa thanh phan that bai');
+    return;
+  }
+  await loadComponents();
+}
+
+loadComponents();
+</script>
+</body>
+</html>

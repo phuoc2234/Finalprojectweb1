@@ -1,0 +1,61 @@
+/*
+ * Custom styles to enhance the look and feel of the AdminLTE-based dashboard
+ * You can freely adjust these styles for your brand or theme
+ */
+
+body {
+  background: linear-gradient(135deg, #e0e7ff 0%, #fff 100%);
+}
+
+.app-header.navbar {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  background: #fff;
+}
+
+.navbar-brand strong {
+  font-family: 'Source Sans 3', sans-serif;
+  font-size: 2rem;
+  color: #4f46e5;
+  letter-spacing: 1px;
+}
+
+.app-sidebar {
+  background: linear-gradient(180deg, #6366f1 0%, #818cf8 100%);
+  color: #fff;
+}
+
+.app-sidebar .brand-text {
+  color: #fff;
+  font-weight: bold;
+  font-size: 1.3rem;
+}
+
+.sidebar-menu .nav-link.active, .sidebar-menu .nav-link:hover {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.sidebar-menu .nav-link {
+  color: #e0e7ff;
+  font-weight: 500;
+}
+
+.card, .content-wrapper, .main-footer {
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(99,102,241,0.07);
+  background: #fff;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, #6366f1 0%, #818cf8 100%);
+  border: none;
+  box-shadow: 0 2px 8px rgba(99,102,241,0.12);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(90deg, #818cf8 0%, #6366f1 100%);
+}
+
+/* Add more custom styles as needed */

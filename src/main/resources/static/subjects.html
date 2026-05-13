@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Quan ly mon hoc</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
+  <link rel="stylesheet" href="/css/custom-theme.css" />
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/index.html?v=2"><strong>Quan ly dao tao</strong></a>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/index.html?v=2" class="brand-link">
+        <span class="brand-text fw-light">QL Dao Tao</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column">
+          <li class="nav-item"><a href="/index.html?v=2" class="nav-link"><i class="nav-icon bi bi-speedometer"></i><p>Dashboard</p></a></li>
+          <li class="nav-item"><a href="/students.html?v=2" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Quan ly sinh vien</p></a></li>
+          <li class="nav-item"><a href="/subjects.html?v=2" class="nav-link active"><i class="nav-icon bi bi-journal-bookmark"></i><p>Quan ly mon hoc</p></a></li>
+          <li class="nav-item"><a href="/components.html?v=2" class="nav-link"><i class="nav-icon bi bi-diagram-3"></i><p>Thanh phan diem</p></a></li>
+          <li class="nav-item"><a href="/grade-entry.html?v=2" class="nav-link"><i class="nav-icon bi bi-pencil-square"></i><p>Nhap diem</p></a></li>
+          <li class="nav-item"><a href="/grades.html?v=2" class="nav-link"><i class="nav-icon bi bi-table"></i><p>Bang diem</p></a></li>
+          <li class="nav-item"><a href="/summary.html?v=2" class="nav-link"><i class="nav-icon bi bi-clipboard-check"></i><p>Tong ket hoc phan</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <h3 class="mb-0">Quan ly mon hoc</h3>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Them / cap nhat mon hoc</h3></div>
+              <div class="card-body">
+                <div id="formAlert" class="alert alert-danger d-none"></div>
+                <input type="hidden" id="subjectId" />
+                <div class="mb-3">
+                  <label class="form-label">Ma mon hoc</label>
+                  <input type="text" class="form-control" id="subjectCode" placeholder="MH001" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Ten mon hoc</label>
+                  <input type="text" class="form-control" id="subjectName" placeholder="Lap trinh Web" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">So tin chi</label>
+                  <input type="number" class="form-control" id="subjectCredit" min="1" value="3" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Trang thai</label>
+                  <select class="form-select" id="subjectActive">
+                    <option value="true">Hoat dong</option>
+                    <option value="false">Ngung</option>
+                  </select>
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary" onclick="saveSubject()">Luu</button>
+                  <button class="btn btn-secondary" onclick="resetForm()">Lam moi</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-8">
+            <div class="card">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">Danh sach mon hoc</h3>
+                <input type="text" id="searchInput" class="form-control w-50" placeholder="Tim theo ten..." onkeyup="searchSubjects()" />
+              </div>
+              <div class="card-body">
+                <div id="tableAlert" class="alert alert-danger d-none"></div>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped">
+                    <thead>
+                      <tr>
+                        <th>Ma</th>
+                        <th>Ten</th>
+                        <th>Tin chi</th>
+                        <th>Trang thai</th>
+                        <th>Hanh dong</th>
+                      </tr>
+                    </thead>
+                    <tbody id="subjectTable"></tbody>
+                  </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div id="pageInfo"></div>
+                  <div class="btn-group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="prevPage()">Prev</button>
+                    <button class="btn btn-outline-primary btn-sm" onclick="nextPage()">Next</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
+<script src="/adminlte/js/adminlte.js"></script>
+<script>
+const API = '/api/subjects';
+let subjects = [];
+let filtered = [];
+let currentPage = 1;
+const pageSize = 8;
+
+function showAlert(id, message) {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+function hideAlert(id) {
+  document.getElementById(id).classList.add('d-none');
+}
+
+async function loadSubjects() {
+  hideAlert('tableAlert');
+  const res = await fetch(API).catch(() => null);
+  if (!res || !res.ok) {
+    showAlert('tableAlert', 'Khong the tai danh sach mon hoc');
+    return;
+  }
+  subjects = await res.json();
+  filtered = subjects;
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('subjectTable');
+  tbody.innerHTML = '';
+  const start = (currentPage - 1) * pageSize;
+  const pageItems = filtered.slice(start, start + pageSize);
+  for (const s of pageItems) {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${s.code || ''}</td>
+      <td>${s.name || ''}</td>
+      <td>${s.credit || ''}</td>
+      <td>${s.isActive ? 'Hoat dong' : 'Ngung'}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" onclick="editSubject('${s.id}','${s.code}','${s.name}','${s.credit}','${s.isActive}')">Sua</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteSubject('${s.id}')">Xoa</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  }
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${totalPages}`;
+}
+
+function prevPage() {
+  if (currentPage > 1) {
+    currentPage--;
+    renderTable();
+  }
+}
+
+function nextPage() {
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  if (currentPage < totalPages) {
+    currentPage++;
+    renderTable();
+  }
+}
+
+function resetForm() {
+  document.getElementById('subjectId').value = '';
+  document.getElementById('subjectCode').value = '';
+  document.getElementById('subjectName').value = '';
+  document.getElementById('subjectCredit').value = 3;
+  document.getElementById('subjectActive').value = 'true';
+  hideAlert('formAlert');
+}
+
+function editSubject(id, code, name, credit, active) {
+  document.getElementById('subjectId').value = id;
+  document.getElementById('subjectCode').value = code;
+  document.getElementById('subjectName').value = name;
+  document.getElementById('subjectCredit').value = credit;
+  document.getElementById('subjectActive').value = active;
+}
+
+async function saveSubject() {
+  hideAlert('formAlert');
+  const id = document.getElementById('subjectId').value;
+  const payload = {
+    code: document.getElementById('subjectCode').value.trim(),
+    name: document.getElementById('subjectName').value.trim(),
+    credit: parseInt(document.getElementById('subjectCredit').value, 10),
+    isActive: document.getElementById('subjectActive').value === 'true'
+  };
+
+  const method = id ? 'PUT' : 'POST';
+  const url = id ? `${API}/${id}` : API;
+
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(() => null);
+
+  if (!res || !res.ok) {
+    const err = res ? await res.json().catch(() => ({})) : {};
+    showAlert('formAlert', err.message || 'Luu mon hoc that bai');
+    return;
+  }
+
+  resetForm();
+  await loadSubjects();
+}
+
+async function deleteSubject(id) {
+  if (!confirm('Xac nhan xoa mon hoc?')) return;
+  const res = await fetch(`${API}/${id}`, { method: 'DELETE' }).catch(() => null);
+  if (!res || !res.ok) {
+    showAlert('tableAlert', 'Xoa mon hoc that bai');
+    return;
+  }
+  await loadSubjects();
+}
+
+function searchSubjects() {
+  const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+  if (!keyword) {
+    filtered = subjects;
+  } else {
+    filtered = subjects.filter(s => (s.name || '').toLowerCase().includes(keyword));
+  }
+  currentPage = 1;
+  renderTable();
+}
+
+loadSubjects();
+</script>
+</body>
+</html>

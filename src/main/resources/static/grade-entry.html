@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Nhap diem</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
+  <link rel="stylesheet" href="/css/custom-theme.css" />
+</head>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/index.html?v=2"><strong>Quan ly dao tao</strong></a>
+    </div>
+  </nav>
+
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/index.html?v=2" class="brand-link">
+        <span class="brand-text fw-light">QL Dao Tao</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column">
+          <li class="nav-item"><a href="/index.html?v=2" class="nav-link"><i class="nav-icon bi bi-speedometer"></i><p>Dashboard</p></a></li>
+          <li class="nav-item"><a href="/students.html?v=2" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Quan ly sinh vien</p></a></li>
+          <li class="nav-item"><a href="/subjects.html?v=2" class="nav-link"><i class="nav-icon bi bi-journal-bookmark"></i><p>Quan ly mon hoc</p></a></li>
+          <li class="nav-item"><a href="/components.html?v=2" class="nav-link"><i class="nav-icon bi bi-diagram-3"></i><p>Thanh phan diem</p></a></li>
+          <li class="nav-item"><a href="/grade-entry.html?v=2" class="nav-link active"><i class="nav-icon bi bi-pencil-square"></i><p>Nhap diem</p></a></li>
+          <li class="nav-item"><a href="/grades.html?v=2" class="nav-link"><i class="nav-icon bi bi-table"></i><p>Bang diem</p></a></li>
+          <li class="nav-item"><a href="/summary.html?v=2" class="nav-link"><i class="nav-icon bi bi-clipboard-check"></i><p>Tong ket hoc phan</p></a></li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <h3 class="mb-0">Nhap diem theo thanh phan</h3>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-lg-6">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Form nhap diem</h3></div>
+              <div class="card-body">
+                <div id="formAlert" class="alert alert-danger d-none"></div>
+                <div id="formSuccess" class="alert alert-success d-none"></div>
+                <div class="mb-3">
+                  <label class="form-label">Tim sinh vien</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="studentSearch"
+                    placeholder="Nhap ten, email hoac lop hoc..."
+                    oninput="filterStudents()"
+                  />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Sinh vien</label>
+                  <select class="form-select" id="studentSelect"></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Lop hoc</label>
+                  <input type="text" class="form-control" id="studentClassDisplay" readonly />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Mon hoc</label>
+                  <select class="form-select" id="subjectSelect"></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Thanh phan diem</label>
+                  <select class="form-select" id="componentSelect"></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Diem (0 - 10)</label>
+                  <input type="number" class="form-control" id="scoreInput" min="0" max="10" step="0.1" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Ghi chu</label>
+                  <input type="text" class="form-control" id="noteInput" placeholder="Tu chon" />
+                </div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-primary" onclick="submitScore()">Luu diem</button>
+                  <button class="btn btn-danger" onclick="deleteScore()">Xoa diem</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Ket qua tong ket</h3></div>
+              <div class="card-body">
+                <div id="summaryBox" class="alert alert-info d-none"></div>
+                <ul class="list-group">
+                  <li class="list-group-item d-flex justify-content-between"><span>Diem trung binh</span><span id="summaryScore">-</span></li>
+                  <li class="list-group-item d-flex justify-content-between"><span>Diem chu</span><span id="summaryLetter">-</span></li>
+                  <li class="list-group-item d-flex justify-content-between"><span>GPA</span><span id="summaryGpa">-</span></li>
+                  <li class="list-group-item d-flex justify-content-between"><span>Ket qua</span><span id="summaryResult">-</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
+<script src="/adminlte/js/adminlte.js"></script>
+<script>
+let studentOptions = [];
+let filteredStudentOptions = [];
+
+async function loadOptions() {
+  const [students, subjects, components] = await Promise.all([
+    fetch('/api/students').then(r => r.json()).catch(() => []),
+    fetch('/api/subjects').then(r => r.json()).catch(() => []),
+    fetch('/api/grade-components').then(r => r.json()).catch(() => [])
+  ]);
+
+  studentOptions = students;
+  filteredStudentOptions = students;
+  renderStudentOptions();
+
+  const studentSelect = document.getElementById('studentSelect');
+  syncStudentClass();
+
+  const subjectSelect = document.getElementById('subjectSelect');
+  subjectSelect.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+  const componentSelect = document.getElementById('componentSelect');
+  componentSelect.innerHTML = components.map(c => `<option value="${c.id}">${c.componentName} (${c.weightPercentage}%)</option>`).join('');
+}
+
+function renderStudentOptions(selectedStudentId = '') {
+  const studentSelect = document.getElementById('studentSelect');
+  const options = filteredStudentOptions.map(s => {
+    const selected = selectedStudentId && s.id === selectedStudentId ? 'selected' : '';
+    return `<option value="${s.id}" ${selected}>${s.name} - ${s.className || 'Chua co lop'} - ${s.email || ''}</option>`;
+  }).join('');
+
+  studentSelect.innerHTML = options;
+  if (!studentSelect.dataset.bound) {
+    studentSelect.addEventListener('change', syncStudentClass);
+    studentSelect.dataset.bound = 'true';
+  }
+}
+
+function filterStudents() {
+  const keyword = document.getElementById('studentSearch').value.trim().toLowerCase();
+  const currentStudentId = document.getElementById('studentSelect').value;
+
+  filteredStudentOptions = studentOptions.filter(student => {
+    if (!keyword) {
+      return true;
+    }
+    return (
+      (student.name || '').toLowerCase().includes(keyword) ||
+      (student.email || '').toLowerCase().includes(keyword) ||
+      (student.className || '').toLowerCase().includes(keyword)
+    );
+  });
+
+  renderStudentOptions(currentStudentId);
+  if (!filteredStudentOptions.some(student => student.id === document.getElementById('studentSelect').value)) {
+    renderStudentOptions(filteredStudentOptions[0]?.id || '');
+  }
+  syncStudentClass();
+}
+
+function syncStudentClass() {
+  const studentId = document.getElementById('studentSelect').value;
+  const student = studentOptions.find(s => s.id === studentId);
+  document.getElementById('studentClassDisplay').value = student?.className || '';
+}
+
+function showAlert(message) {
+  const el = document.getElementById('formAlert');
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+function showSuccess(message) {
+  const el = document.getElementById('formSuccess');
+  el.textContent = message;
+  el.classList.remove('d-none');
+}
+
+function hideMessages() {
+  document.getElementById('formAlert').classList.add('d-none');
+  document.getElementById('formSuccess').classList.add('d-none');
+}
+
+function clearSummary() {
+  document.getElementById('summaryScore').textContent = '-';
+  document.getElementById('summaryLetter').textContent = '-';
+  document.getElementById('summaryGpa').textContent = '-';
+  document.getElementById('summaryResult').textContent = '-';
+  document.getElementById('summaryBox').classList.add('d-none');
+  document.getElementById('summaryBox').textContent = '';
+}
+
+function renderSummary(data) {
+  document.getElementById('summaryScore').textContent = data.totalScore ?? '-';
+  document.getElementById('summaryLetter').textContent = data.letterGrade ?? '-';
+  document.getElementById('summaryGpa').textContent = data.gpaValue ?? '-';
+  document.getElementById('summaryResult').textContent = data.result ?? '-';
+  const box = document.getElementById('summaryBox');
+  box.textContent = `Tong ket cho ${data.studentName || ''} - ${data.className || ''} - ${data.subjectName || ''}`;
+  box.classList.remove('d-none');
+}
+
+async function submitScore() {
+  hideMessages();
+  const payload = {
+    studentId: document.getElementById('studentSelect').value,
+    subjectId: document.getElementById('subjectSelect').value,
+    componentId: document.getElementById('componentSelect').value,
+    score: parseFloat(document.getElementById('scoreInput').value),
+    note: document.getElementById('noteInput').value.trim()
+  };
+
+  const res = await fetch('/api/grades/enter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(() => null);
+
+  if (!res || !res.ok) {
+    const err = res ? await res.json().catch(() => ({})) : {};
+    showAlert(err.message || 'Nhap diem that bai');
+    return;
+  }
+
+  const data = await res.json();
+  renderSummary(data);
+  showSuccess('Luu diem thanh cong');
+}
+
+async function deleteScore() {
+  hideMessages();
+  const studentId = document.getElementById('studentSelect').value;
+  const subjectId = document.getElementById('subjectSelect').value;
+  const componentId = document.getElementById('componentSelect').value;
+
+  const confirmed = window.confirm('Ban co chac muon xoa diem thanh phan nay khong?');
+  if (!confirmed) {
+    return;
+  }
+
+  const url = `/api/grades/component-score?studentId=${encodeURIComponent(studentId)}&subjectId=${encodeURIComponent(subjectId)}&componentId=${encodeURIComponent(componentId)}`;
+  const res = await fetch(url, {
+    method: 'DELETE'
+  }).catch(() => null);
+
+  if (!res || !res.ok) {
+    const err = res ? await res.json().catch(() => ({})) : {};
+    showAlert(err.message || 'Xoa diem that bai');
+    return;
+  }
+
+  document.getElementById('scoreInput').value = '';
+  document.getElementById('noteInput').value = '';
+
+  const summaryUrl = `/api/grades/summary?studentId=${encodeURIComponent(studentId)}&subjectId=${encodeURIComponent(subjectId)}`;
+  const summaryRes = await fetch(summaryUrl).catch(() => null);
+  if (summaryRes && summaryRes.ok) {
+    const data = await summaryRes.json();
+    renderSummary(data);
+  } else {
+    clearSummary();
+  }
+
+  showSuccess('Xoa diem thanh cong');
+}
+
+loadOptions();
+</script>
+</body>
+</html>

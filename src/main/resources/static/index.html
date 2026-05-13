@@ -1,101 +1,177 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <title>Quản lý sinh viên</title>
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Quan ly dao tao | Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
+  <link rel="stylesheet" href="/css/custom-theme.css" />
 </head>
-<body class="container mt-4">
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<div class="app-wrapper">
+  <nav class="app-header navbar navbar-expand bg-body">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/index.html?v=2"><strong>Quan ly dao tao</strong></a>
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <span class="nav-link">Dashboard</span>
+        </li>
+      </ul>
+    </div>
+  </nav>
 
-<h3>DANH SÁCH SINH VIÊN</h3>
+  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+    <div class="sidebar-brand">
+      <a href="/index.html?v=2" class="brand-link">
+        <span class="brand-text fw-light">QL Dao Tao</span>
+      </a>
+    </div>
+    <div class="sidebar-wrapper">
+      <nav class="mt-2">
+        <ul class="nav sidebar-menu flex-column" role="menu">
+          <li class="nav-item">
+            <a href="/index.html?v=2" class="nav-link active">
+              <i class="nav-icon bi bi-speedometer"></i>
+              <p>Dashboard</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/students.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-people"></i>
+              <p>Quan ly sinh vien</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/subjects.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-journal-bookmark"></i>
+              <p>Quan ly mon hoc</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/components.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-diagram-3"></i>
+              <p>Thanh phan diem</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/grade-entry.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-pencil-square"></i>
+              <p>Nhap diem</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/grades.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-table"></i>
+              <p>Bang diem</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="/summary.html?v=2" class="nav-link">
+              <i class="nav-icon bi bi-clipboard-check"></i>
+              <p>Tong ket hoc phan</p>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
 
-<input type="text" id="search" class="form-control mb-3"
-       placeholder="Tìm theo tên..." onkeyup="searchStudent()">
+  <main class="app-main">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-sm-6"><h3 class="mb-0">Dashboard</h3></div>
+        </div>
+      </div>
+    </div>
 
-<table class="table table-bordered">
-    <thead>
-    <tr>
-        <th>ID</th>
-        <th>Tên</th>
-        <th>Email</th>
-        <th>Hành động</th>
-    </tr>
-    </thead>
-    <tbody id="studentTable"></tbody>
-</table>
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="small-box text-bg-primary">
+              <div class="inner">
+                <h3 id="studentCount">0</h3>
+                <p>Sinh vien</p>
+              </div>
+              <div class="icon"><i class="bi bi-people"></i></div>
+              <a href="/students.html?v=2" class="small-box-footer">Chi tiet <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="small-box text-bg-success">
+              <div class="inner">
+                <h3 id="subjectCount">0</h3>
+                <p>Mon hoc</p>
+              </div>
+              <div class="icon"><i class="bi bi-journal-bookmark"></i></div>
+              <a href="/subjects.html?v=2" class="small-box-footer">Chi tiet <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="small-box text-bg-warning">
+              <div class="inner">
+                <h3 id="componentCount">0</h3>
+                <p>Thanh phan diem</p>
+              </div>
+              <div class="icon"><i class="bi bi-diagram-3"></i></div>
+              <a href="/components.html?v=2" class="small-box-footer">Chi tiet <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="small-box text-bg-danger">
+              <div class="inner">
+                <h3 id="summaryCount">0</h3>
+                <p>Tong ket hoc phan</p>
+              </div>
+              <div class="icon"><i class="bi bi-clipboard-check"></i></div>
+              <a href="/summary.html" class="small-box-footer">Chi tiet <i class="bi bi-arrow-right-circle"></i></a>
+            </div>
+          </div>
+        </div>
 
-<h4>Thêm sinh viên</h4>
-<input id="id" class="form-control mb-2" placeholder="ID">
-<input id="name" class="form-control mb-2" placeholder="Tên">
-<input id="email" class="form-control mb-2" placeholder="Email">
+        <div class="card mt-4">
+          <div class="card-header">
+            <h3 class="card-title">Huong dan nhanh</h3>
+          </div>
+          <div class="card-body">
+            <ol class="mb-0">
+              <li>Them sinh vien va mon hoc.</li>
+              <li>Cau hinh thanh phan diem va trong so.</li>
+              <li>Nhap diem theo tung thanh phan.</li>
+              <li>Xem bang diem va tong ket hoc phan.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
 
-<button class="btn btn-primary" onclick="addStudent()">Thêm</button>
+  <footer class="app-footer">
+    <div class="float-end d-none d-sm-inline">Spring Boot + AdminLTE</div>
+    <strong>Quan ly dao tao</strong>
+  </footer>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
+<script src="/adminlte/js/adminlte.js"></script>
 <script>
-const API = "http://localhost:8080/api/students";
-
-function loadStudents() {
-    fetch(API)
-        .then(res => res.json())
-        .then(data => {
-            let html = "";
-            data.forEach(s => {
-                html += `
-                <tr>
-                    <td>${s.id}</td>
-                    <td>${s.name}</td>
-                    <td>${s.email}</td>
-                    <td>
-                        <button class="btn btn-danger btn-sm"
-                            onclick="deleteStudent(${s.id})">Xóa</button>
-                    </td>
-                </tr>`;
-            });
-            document.getElementById("studentTable").innerHTML = html;
-        });
+async function loadCounts() {
+  const [students, subjects, components, summaries] = await Promise.all([
+    fetch('/api/students').then(r => r.json()).catch(() => []),
+    fetch('/api/subjects').then(r => r.json()).catch(() => []),
+    fetch('/api/grade-components').then(r => r.json()).catch(() => []),
+    fetch('/api/grades/summaries').then(r => r.json()).catch(() => [])
+  ]);
+  document.getElementById('studentCount').textContent = students.length;
+  document.getElementById('subjectCount').textContent = subjects.length;
+  document.getElementById('componentCount').textContent = components.length;
+  document.getElementById('summaryCount').textContent = summaries.length;
 }
-
-function addStudent() {
-    const student = {
-        id: document.getElementById("id").value,
-        name: document.getElementById("name").value,
-        email: document.getElementById("email").value
-    };
-
-    fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(student)
-    }).then(() => loadStudents());
-}
-
-function deleteStudent(id) {
-    fetch(`${API}/${id}`, { method: "DELETE" })
-        .then(() => loadStudents());
-}
-
-function searchStudent() {
-    const name = document.getElementById("search").value;
-    fetch(`${API}/search?name=${name}`)
-        .then(res => res.json())
-        .then(data => {
-            let html = "";
-            data.forEach(s => {
-                html += `
-                <tr>
-                    <td>${s.id}</td>
-                    <td>${s.name}</td>
-                    <td>${s.email}</td>
-                    <td></td>
-                </tr>`;
-            });
-            document.getElementById("studentTable").innerHTML = html;
-        });
-}
-
-loadStudents();
+loadCounts();
 </script>
-
 </body>
 </html>
