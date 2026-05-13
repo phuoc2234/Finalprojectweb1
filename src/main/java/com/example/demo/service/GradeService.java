@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import com.example.demo.dto.ComponentGradeResponse;
+import com.example.demo.dto.BatchGradeComponentRequest;
+import com.example.demo.dto.BatchGradeEntryRequest;
 import com.example.demo.dto.GradeEntryRequest;
 import com.example.demo.dto.GradeSummaryResponse;
 import com.example.demo.exception.BadRequestException;
@@ -20,6 +22,7 @@ import com.example.demo.repository.StudentRepository;
 import com.example.demo.repository.StudentSummaryRepository;
 import com.example.demo.repository.SubjectRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -61,32 +64,53 @@ public class GradeService {
 
     public GradeSummaryResponse addOrUpdateScore(GradeEntryRequest request) {
         validateScore(request.getScore());
+        Student student = findStudent(request.getStudentId());
+        Subject subject = findSubject(request.getSubjectId());
+        StudentRegistration registration = getOrCreateRegistration(student.getId(), subject.getId());
+        upsertScore(registration.getId(), request.getComponentId(), request.getScore(), request.getNote());
 
-        Student student = studentRepository.findById(request.getStudentId())
-                .orElseThrow(() -> new NotFoundException("Khong tim thay sinh vien"));
-        Subject subject = subjectRepository.findById(request.getSubjectId())
-                .orElseThrow(() -> new NotFoundException("Khong tim thay mon hoc"));
-        GradeComponent component = gradeComponentRepository.findById(request.getComponentId())
-                .orElseThrow(() -> new NotFoundException("Khong tim thay thanh phan diem"));
+        StudentSummary summary = recomputeSummary(registration.getId());
+        return toSummaryResponse(summary, registration, student, subject);
+    }
 
-        StudentRegistration registration = registrationRepository
-                .findByStudentIdAndSubjectId(student.getId(), subject.getId())
-                .orElseGet(() -> createRegistration(student.getId(), subject.getId()));
-
-        StudentComponentGrade componentGrade = componentGradeRepository
-                .findByRegistrationIdAndComponentId(registration.getId(), component.getId())
-                .orElseGet(StudentComponentGrade::new);
-
-        if (componentGrade.getId() == null) {
-            componentGrade.setId(UUID.randomUUID());
+    @Transactional
+    public GradeSummaryResponse addOrUpdateScores(BatchGradeEntryRequest request) {
+        if (request.getStudentId() == null || request.getSubjectId() == null) {
+            throw new BadRequestException("StudentId va SubjectId bat buoc");
         }
-        componentGrade.setRegistrationId(registration.getId());
-        componentGrade.setComponentId(component.getId());
-        componentGrade.setScore(request.getScore());
-        componentGrade.setNote(request.getNote());
-        componentGrade.setGradedAt(LocalDateTime.now());
-        componentGrade.setIsActive(Boolean.TRUE);
-        componentGradeRepository.save(componentGrade);
+        if (request.getComponents() == null || request.getComponents().isEmpty()) {
+            throw new BadRequestException("Danh sach diem bat buoc");
+        }
+
+        Student student = findStudent(request.getStudentId());
+        Subject subject = findSubject(request.getSubjectId());
+        StudentRegistration registration = getOrCreateRegistration(student.getId(), subject.getId());
+
+        for (BatchGradeComponentRequest componentRequest : request.getComponents()) {
+            if (componentRequest.getComponentId() == null) {
+                throw new BadRequestException("ComponentId bat buoc");
+            }
+            if (componentRequest.getScore() == null) {
+                deleteExistingScore(registration.getId(), componentRequest.getComponentId());
+                continue;
+            }
+            validateScore(componentRequest.getScore());
+            upsertScore(registration.getId(), componentRequest.getComponentId(), componentRequest.getScore(), request.getNote());
+        }
+
+        List<StudentComponentGrade> remainingGrades = componentGradeRepository.findByRegistrationId(registration.getId());
+        if (remainingGrades.isEmpty()) {
+            summaryRepository.findByRegistrationId(registration.getId()).ifPresent(summaryRepository::delete);
+            GradeSummaryResponse response = new GradeSummaryResponse();
+            response.setRegistrationId(registration.getId());
+            response.setStudentId(student.getId());
+            response.setStudentName(student.getName());
+            response.setClassName(student.getClassName());
+            response.setSubjectId(subject.getId());
+            response.setSubjectName(subject.getName());
+            response.setResult("Chua co tong ket");
+            return response;
+        }
 
         StudentSummary summary = recomputeSummary(registration.getId());
         return toSummaryResponse(summary, registration, student, subject);
@@ -195,6 +219,47 @@ public class GradeService {
         registration.setRegisteredAt(LocalDateTime.now());
         registration.setIsActive(Boolean.TRUE);
         return registrationRepository.save(registration);
+    }
+
+    private Student findStudent(UUID studentId) {
+        return studentRepository.findById(studentId)
+                .orElseThrow(() -> new NotFoundException("Khong tim thay sinh vien"));
+    }
+
+    private Subject findSubject(UUID subjectId) {
+        return subjectRepository.findById(subjectId)
+                .orElseThrow(() -> new NotFoundException("Khong tim thay mon hoc"));
+    }
+
+    private StudentRegistration getOrCreateRegistration(UUID studentId, UUID subjectId) {
+        return registrationRepository
+                .findByStudentIdAndSubjectId(studentId, subjectId)
+                .orElseGet(() -> createRegistration(studentId, subjectId));
+    }
+
+    private void upsertScore(UUID registrationId, UUID componentId, BigDecimal score, String note) {
+        GradeComponent component = gradeComponentRepository.findById(componentId)
+                .orElseThrow(() -> new NotFoundException("Khong tim thay thanh phan diem"));
+
+        StudentComponentGrade componentGrade = componentGradeRepository
+                .findByRegistrationIdAndComponentId(registrationId, component.getId())
+                .orElseGet(StudentComponentGrade::new);
+
+        if (componentGrade.getId() == null) {
+            componentGrade.setId(UUID.randomUUID());
+        }
+        componentGrade.setRegistrationId(registrationId);
+        componentGrade.setComponentId(component.getId());
+        componentGrade.setScore(score);
+        componentGrade.setNote(note);
+        componentGrade.setGradedAt(LocalDateTime.now());
+        componentGrade.setIsActive(Boolean.TRUE);
+        componentGradeRepository.save(componentGrade);
+    }
+
+    private void deleteExistingScore(UUID registrationId, UUID componentId) {
+        componentGradeRepository.findByRegistrationIdAndComponentId(registrationId, componentId)
+                .ifPresent(componentGradeRepository::delete);
     }
 
     private StudentSummary recomputeSummary(UUID registrationId) {

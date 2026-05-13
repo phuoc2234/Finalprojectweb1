@@ -8,6 +8,24 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
   <link rel="stylesheet" href="/css/custom-theme.css" />
+  <style>
+    .score-input {
+      min-width: 120px;
+    }
+
+    .score-table thead th {
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .score-table tbody td {
+      vertical-align: middle;
+    }
+
+    .score-table .dirty-cell {
+      background: #fff3cd;
+    }
+  </style>
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 <div class="app-wrapper">
@@ -41,73 +59,66 @@
   <main class="app-main">
     <div class="app-content-header">
       <div class="container-fluid">
-        <h3 class="mb-0">Nhap diem theo thanh phan</h3>
+        <h3 class="mb-0">Nhap diem theo bang</h3>
       </div>
     </div>
 
     <div class="app-content">
       <div class="container-fluid">
-        <div class="row">
-          <div class="col-lg-6">
-            <div class="card">
-              <div class="card-header"><h3 class="card-title">Form nhap diem</h3></div>
-              <div class="card-body">
-                <div id="formAlert" class="alert alert-danger d-none"></div>
-                <div id="formSuccess" class="alert alert-success d-none"></div>
-                <div class="mb-3">
-                  <label class="form-label">Tim sinh vien</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    id="studentSearch"
-                    placeholder="Nhap ten, email hoac lop hoc..."
-                    oninput="filterStudents()"
-                  />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Sinh vien</label>
-                  <select class="form-select" id="studentSelect"></select>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Lop hoc</label>
-                  <input type="text" class="form-control" id="studentClassDisplay" readonly />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Mon hoc</label>
-                  <select class="form-select" id="subjectSelect"></select>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Thanh phan diem</label>
-                  <select class="form-select" id="componentSelect"></select>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Diem (0 - 10)</label>
-                  <input type="number" class="form-control" id="scoreInput" min="0" max="10" step="0.1" />
-                </div>
-                <div class="mb-3">
-                  <label class="form-label">Ghi chu</label>
-                  <input type="text" class="form-control" id="noteInput" placeholder="Tu chon" />
-                </div>
-                <div class="d-flex gap-2">
-                  <button class="btn btn-primary" onclick="submitScore()">Luu diem</button>
-                  <button class="btn btn-danger" onclick="deleteScore()">Xoa diem</button>
-                </div>
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 class="card-title">Bo loc va thao tac</h3>
+          </div>
+          <div class="card-body">
+            <div id="formAlert" class="alert alert-danger d-none"></div>
+            <div id="formSuccess" class="alert alert-success d-none"></div>
+            <div class="row g-3 align-items-end">
+              <div class="col-lg-4">
+                <label class="form-label">Mon hoc</label>
+                <select class="form-select" id="subjectSelect" onchange="renderGradeTable()"></select>
+              </div>
+              <div class="col-lg-4">
+                <label class="form-label">Tim sinh vien</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="studentSearch"
+                  placeholder="Nhap ten, email hoac lop hoc..."
+                  oninput="renderGradeTable()"
+                />
+              </div>
+              <div class="col-lg-4">
+                <label class="form-label">Lop hoc</label>
+                <select class="form-select" id="classFilter" onchange="renderGradeTable()">
+                  <option value="">Tat ca lop hoc</option>
+                </select>
               </div>
             </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-primary" onclick="saveAllScores()">
+                <i class="bi bi-save"></i> Luu tat ca diem da sua
+              </button>
+              <button class="btn btn-outline-secondary" onclick="refreshGradeData()">
+                <i class="bi bi-arrow-clockwise"></i> Tai lai
+              </button>
+            </div>
           </div>
+        </div>
 
-          <div class="col-lg-6">
-            <div class="card">
-              <div class="card-header"><h3 class="card-title">Ket qua tong ket</h3></div>
-              <div class="card-body">
-                <div id="summaryBox" class="alert alert-info d-none"></div>
-                <ul class="list-group">
-                  <li class="list-group-item d-flex justify-content-between"><span>Diem trung binh</span><span id="summaryScore">-</span></li>
-                  <li class="list-group-item d-flex justify-content-between"><span>Diem chu</span><span id="summaryLetter">-</span></li>
-                  <li class="list-group-item d-flex justify-content-between"><span>GPA</span><span id="summaryGpa">-</span></li>
-                  <li class="list-group-item d-flex justify-content-between"><span>Ket qua</span><span id="summaryResult">-</span></li>
-                </ul>
-              </div>
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h3 class="card-title mb-0">Danh sach sinh vien va cot diem</h3>
+            <span class="badge text-bg-warning" id="dirtyCounter">0 sinh vien chua luu</span>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped score-table align-middle">
+                <thead id="scoreHeader"></thead>
+                <tbody id="scoreTable"></tbody>
+              </table>
+            </div>
+            <div id="emptyState" class="text-center text-muted py-4 d-none">
+              Khong co sinh vien phu hop voi bo loc hien tai.
             </div>
           </div>
         </div>
@@ -120,70 +131,15 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
 <script src="/adminlte/js/adminlte.js"></script>
 <script>
-let studentOptions = [];
-let filteredStudentOptions = [];
+let students = [];
+let subjects = [];
+let components = [];
+let componentGrades = [];
+let summaries = [];
+let dirtyScores = new Map();
 
-async function loadOptions() {
-  const [students, subjects, components] = await Promise.all([
-    fetch('/api/students').then(r => r.json()).catch(() => []),
-    fetch('/api/subjects').then(r => r.json()).catch(() => []),
-    fetch('/api/grade-components').then(r => r.json()).catch(() => [])
-  ]);
-
-  studentOptions = students;
-  filteredStudentOptions = students;
-  renderStudentOptions();
-
-  const studentSelect = document.getElementById('studentSelect');
-  syncStudentClass();
-
-  const subjectSelect = document.getElementById('subjectSelect');
-  subjectSelect.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-
-  const componentSelect = document.getElementById('componentSelect');
-  componentSelect.innerHTML = components.map(c => `<option value="${c.id}">${c.componentName} (${c.weightPercentage}%)</option>`).join('');
-}
-
-function renderStudentOptions(selectedStudentId = '') {
-  const studentSelect = document.getElementById('studentSelect');
-  const options = filteredStudentOptions.map(s => {
-    const selected = selectedStudentId && s.id === selectedStudentId ? 'selected' : '';
-    return `<option value="${s.id}" ${selected}>${s.name} - ${s.className || 'Chua co lop'} - ${s.email || ''}</option>`;
-  }).join('');
-
-  studentSelect.innerHTML = options;
-  if (!studentSelect.dataset.bound) {
-    studentSelect.addEventListener('change', syncStudentClass);
-    studentSelect.dataset.bound = 'true';
-  }
-}
-
-function filterStudents() {
-  const keyword = document.getElementById('studentSearch').value.trim().toLowerCase();
-  const currentStudentId = document.getElementById('studentSelect').value;
-
-  filteredStudentOptions = studentOptions.filter(student => {
-    if (!keyword) {
-      return true;
-    }
-    return (
-      (student.name || '').toLowerCase().includes(keyword) ||
-      (student.email || '').toLowerCase().includes(keyword) ||
-      (student.className || '').toLowerCase().includes(keyword)
-    );
-  });
-
-  renderStudentOptions(currentStudentId);
-  if (!filteredStudentOptions.some(student => student.id === document.getElementById('studentSelect').value)) {
-    renderStudentOptions(filteredStudentOptions[0]?.id || '');
-  }
-  syncStudentClass();
-}
-
-function syncStudentClass() {
-  const studentId = document.getElementById('studentSelect').value;
-  const student = studentOptions.find(s => s.id === studentId);
-  document.getElementById('studentClassDisplay').value = student?.className || '';
+function gradeKey(studentId, subjectId, componentId) {
+  return `${studentId}|${subjectId}|${componentId}`;
 }
 
 function showAlert(message) {
@@ -203,87 +159,259 @@ function hideMessages() {
   document.getElementById('formSuccess').classList.add('d-none');
 }
 
-function clearSummary() {
-  document.getElementById('summaryScore').textContent = '-';
-  document.getElementById('summaryLetter').textContent = '-';
-  document.getElementById('summaryGpa').textContent = '-';
-  document.getElementById('summaryResult').textContent = '-';
-  document.getElementById('summaryBox').classList.add('d-none');
-  document.getElementById('summaryBox').textContent = '';
+function updateDirtyCounter() {
+  const groupedRows = new Set(Array.from(dirtyScores.keys()).map(key => key.split('|').slice(0, 2).join('|')));
+  document.getElementById('dirtyCounter').textContent = `${groupedRows.size} sinh vien chua luu`;
 }
 
-function renderSummary(data) {
-  document.getElementById('summaryScore').textContent = data.totalScore ?? '-';
-  document.getElementById('summaryLetter').textContent = data.letterGrade ?? '-';
-  document.getElementById('summaryGpa').textContent = data.gpaValue ?? '-';
-  document.getElementById('summaryResult').textContent = data.result ?? '-';
-  const box = document.getElementById('summaryBox');
-  box.textContent = `Tong ket cho ${data.studentName || ''} - ${data.className || ''} - ${data.subjectName || ''}`;
-  box.classList.remove('d-none');
+function formatScore(value) {
+  return value === null || value === undefined || value === '' ? '' : Number(value).toFixed(2).replace(/\.00$/, '');
 }
 
-async function submitScore() {
-  hideMessages();
-  const payload = {
-    studentId: document.getElementById('studentSelect').value,
-    subjectId: document.getElementById('subjectSelect').value,
-    componentId: document.getElementById('componentSelect').value,
-    score: parseFloat(document.getElementById('scoreInput').value),
-    note: document.getElementById('noteInput').value.trim()
-  };
+function getSummaryMap() {
+  return new Map(summaries.map(item => [`${item.studentId}|${item.subjectId}`, item]));
+}
 
-  const res = await fetch('/api/grades/enter', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  }).catch(() => null);
+function getGradeMap() {
+  return new Map(componentGrades.map(item => [gradeKey(item.studentId, item.subjectId, item.componentId), item]));
+}
 
-  if (!res || !res.ok) {
-    const err = res ? await res.json().catch(() => ({})) : {};
-    showAlert(err.message || 'Nhap diem that bai');
-    return;
+function computeTotal(studentId, subjectId, gradeMap) {
+  let total = 0;
+  for (const component of components) {
+    const key = gradeKey(studentId, subjectId, component.id);
+    const dirtyValue = dirtyScores.get(key);
+    const score = dirtyValue !== undefined ? dirtyValue : gradeMap.get(key)?.score;
+    if (score === null || score === undefined || score === '') {
+      continue;
+    }
+    total += Number(score) * (Number(component.weightPercentage || 0) / 100);
   }
-
-  const data = await res.json();
-  renderSummary(data);
-  showSuccess('Luu diem thanh cong');
+  return Number(total.toFixed(2));
 }
 
-async function deleteScore() {
+function populateFilters() {
+  const subjectSelect = document.getElementById('subjectSelect');
+  const classFilter = document.getElementById('classFilter');
+
+  subjectSelect.innerHTML = subjects.map(subject => (
+    `<option value="${subject.id}">${subject.code} - ${subject.name}</option>`
+  )).join('');
+
+  const classes = [...new Set(students.map(student => student.className).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'vi'));
+  classFilter.innerHTML = '<option value="">Tat ca lop hoc</option>' +
+    classes.map(className => `<option value="${className}">${className}</option>`).join('');
+}
+
+function renderGradeTable() {
   hideMessages();
-  const studentId = document.getElementById('studentSelect').value;
   const subjectId = document.getElementById('subjectSelect').value;
-  const componentId = document.getElementById('componentSelect').value;
+  const keyword = document.getElementById('studentSearch').value.trim().toLowerCase();
+  const className = document.getElementById('classFilter').value;
+  const gradeMap = getGradeMap();
+  const summaryMap = getSummaryMap();
 
-  const confirmed = window.confirm('Ban co chac muon xoa diem thanh phan nay khong?');
-  if (!confirmed) {
+  const filteredStudents = students.filter(student => {
+    const matchesKeyword = !keyword || (
+      (student.name || '').toLowerCase().includes(keyword) ||
+      (student.email || '').toLowerCase().includes(keyword) ||
+      (student.className || '').toLowerCase().includes(keyword)
+    );
+    const matchesClass = !className || student.className === className;
+    return matchesKeyword && matchesClass;
+  });
+
+  const header = document.getElementById('scoreHeader');
+  const tbody = document.getElementById('scoreTable');
+  const emptyState = document.getElementById('emptyState');
+
+  header.innerHTML = `
+    <tr>
+      <th>STT</th>
+      <th>Sinh vien</th>
+      <th>Lop / Email</th>
+      ${components.map(component => `<th>${component.componentName} (${component.weightPercentage}%)</th>`).join('')}
+      <th>Tong ket hien tai</th>
+      <th>Xep loai</th>
+      <th>Ket qua</th>
+    </tr>
+  `;
+
+  tbody.innerHTML = '';
+  if (!filteredStudents.length || !subjectId) {
+    emptyState.classList.remove('d-none');
+    updateDirtyCounter();
+    return;
+  }
+  emptyState.classList.add('d-none');
+
+  filteredStudents.forEach((student, index) => {
+    const summary = summaryMap.get(`${student.id}|${subjectId}`);
+    const total = computeTotal(student.id, subjectId, gradeMap);
+    const row = document.createElement('tr');
+    const componentCells = components.map(component => {
+      const key = gradeKey(student.id, subjectId, component.id);
+      const dirtyValue = dirtyScores.get(key);
+      const savedValue = gradeMap.get(key)?.score;
+      const currentValue = dirtyValue !== undefined ? dirtyValue : savedValue;
+      const dirtyClass = dirtyScores.has(key) ? 'dirty-cell' : '';
+      return `
+        <td class="${dirtyClass}">
+          <input
+            type="number"
+            min="0"
+            max="10"
+            step="0.1"
+            class="form-control form-control-sm score-input"
+            value="${currentValue ?? ''}"
+            onchange="updateCellValue('${student.id}', '${subjectId}', '${component.id}', this.value)"
+          />
+        </td>
+      `;
+    }).join('');
+
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td>
+        <div class="fw-semibold">${student.name || ''}</div>
+      </td>
+      <td>
+        <div>${student.className || ''}</div>
+        <small class="text-muted">${student.email || ''}</small>
+      </td>
+      ${componentCells}
+      <td><span class="badge text-bg-primary">${Number.isNaN(total) ? '-' : formatScore(total)}</span></td>
+      <td>${summary?.letterGrade || '-'}</td>
+      <td>${summary?.result || '-'}</td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  updateDirtyCounter();
+}
+
+function updateCellValue(studentId, subjectId, componentId, rawValue) {
+  const key = gradeKey(studentId, subjectId, componentId);
+  const gradeMap = getGradeMap();
+  const savedValue = gradeMap.get(key)?.score;
+
+  if (rawValue === '') {
+    if (savedValue === null || savedValue === undefined || savedValue === '') {
+      dirtyScores.delete(key);
+    } else {
+      dirtyScores.set(key, '');
+    }
+    renderGradeTable();
     return;
   }
 
-  const url = `/api/grades/component-score?studentId=${encodeURIComponent(studentId)}&subjectId=${encodeURIComponent(subjectId)}&componentId=${encodeURIComponent(componentId)}`;
-  const res = await fetch(url, {
-    method: 'DELETE'
-  }).catch(() => null);
-
-  if (!res || !res.ok) {
-    const err = res ? await res.json().catch(() => ({})) : {};
-    showAlert(err.message || 'Xoa diem that bai');
+  const numericValue = Number(rawValue);
+  if (Number.isNaN(numericValue)) {
     return;
   }
 
-  document.getElementById('scoreInput').value = '';
-  document.getElementById('noteInput').value = '';
+  if (numericValue < 0 || numericValue > 10) {
+    showAlert('Diem phai nam trong khoang 0 den 10');
+    return;
+  }
 
-  const summaryUrl = `/api/grades/summary?studentId=${encodeURIComponent(studentId)}&subjectId=${encodeURIComponent(subjectId)}`;
-  const summaryRes = await fetch(summaryUrl).catch(() => null);
-  if (summaryRes && summaryRes.ok) {
-    const data = await summaryRes.json();
-    renderSummary(data);
+  if (savedValue !== undefined && Number(savedValue) === numericValue) {
+    dirtyScores.delete(key);
   } else {
-    clearSummary();
+    dirtyScores.set(key, numericValue);
+  }
+  renderGradeTable();
+}
+
+async function saveAllScores() {
+  hideMessages();
+  if (!dirtyScores.size) {
+    showSuccess('Khong co thay doi de luu');
+    return;
   }
 
-  showSuccess('Xoa diem thanh cong');
+  const groupedChanges = new Map();
+  for (const [key, value] of dirtyScores.entries()) {
+    const [studentId, subjectId, componentId] = key.split('|');
+    const rowKey = `${studentId}|${subjectId}`;
+    if (!groupedChanges.has(rowKey)) {
+      groupedChanges.set(rowKey, {
+        studentId,
+        subjectId,
+        note: 'Cap nhat tu man hinh nhap diem theo bang',
+        components: []
+      });
+    }
+    groupedChanges.get(rowKey).components.push({
+      componentId,
+      score: value === '' ? null : value
+    });
+  }
+
+  for (const payload of groupedChanges.values()) {
+    const res = await fetch('/api/grades/enter-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => null);
+
+    if (!res || !res.ok) {
+      const err = res ? await res.json().catch(() => ({})) : {};
+      showAlert(err.message || 'Khong the luu diem cua mot trong cac sinh vien da sua');
+      return;
+    }
+  }
+
+  dirtyScores.clear();
+  await refreshGradeData();
+  showSuccess('Da luu toan bo diem da sua');
+}
+
+async function refreshGradeData() {
+  hideMessages();
+  const [gradeRes, summaryRes] = await Promise.all([
+    fetch('/api/grades/component-grades').catch(() => null),
+    fetch('/api/grades/summaries').catch(() => null)
+  ]);
+
+  if (!gradeRes || !gradeRes.ok || !summaryRes || !summaryRes.ok) {
+    showAlert('Khong the tai lai du lieu diem');
+    return;
+  }
+
+  componentGrades = await gradeRes.json();
+  summaries = await summaryRes.json();
+  renderGradeTable();
+}
+
+async function loadOptions() {
+  const [studentsRes, subjectsRes, componentsRes, gradesRes, summariesRes] = await Promise.all([
+    fetch('/api/students').catch(() => null),
+    fetch('/api/subjects').catch(() => null),
+    fetch('/api/grade-components').catch(() => null),
+    fetch('/api/grades/component-grades').catch(() => null),
+    fetch('/api/grades/summaries').catch(() => null)
+  ]);
+
+  if (!studentsRes || !studentsRes.ok || !subjectsRes || !subjectsRes.ok || !componentsRes || !componentsRes.ok ||
+      !gradesRes || !gradesRes.ok || !summariesRes || !summariesRes.ok) {
+    showAlert('Khong the tai du lieu man hinh nhap diem');
+    return;
+  }
+
+  students = await studentsRes.json();
+  subjects = await subjectsRes.json();
+  components = await componentsRes.json();
+  componentGrades = await gradesRes.json();
+  summaries = await summariesRes.json();
+
+  students.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
+  subjects.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'vi'));
+  components.sort((a, b) => Number(a.weightPercentage || 0) - Number(b.weightPercentage || 0));
+
+  populateFilters();
+  renderGradeTable();
 }
 
 loadOptions();

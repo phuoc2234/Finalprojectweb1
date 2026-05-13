@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import com.example.demo.dto.ComponentGradeResponse;
+import com.example.demo.dto.BatchGradeEntryRequest;
 import com.example.demo.dto.GradeEntryRequest;
 import com.example.demo.dto.GradeSummaryResponse;
 import com.example.demo.service.GradeService;
@@ -24,6 +25,11 @@ public class GradeController {
     @PostMapping("/enter")
     public ResponseEntity<GradeSummaryResponse> enterScore(@Valid @RequestBody GradeEntryRequest request) {
         return ResponseEntity.ok(gradeService.addOrUpdateScore(request));
+    }
+
+    @PostMapping("/enter-batch")
+    public ResponseEntity<GradeSummaryResponse> enterBatchScore(@RequestBody BatchGradeEntryRequest request) {
+        return ResponseEntity.ok(gradeService.addOrUpdateScores(request));
     }
 
     @DeleteMapping("/component-score")

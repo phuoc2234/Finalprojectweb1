@@ -8,6 +8,34 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/adminlte/css/adminlte.css" />
   <link rel="stylesheet" href="/css/custom-theme.css" />
+  <style>
+    @media print {
+      .app-header,
+      .app-sidebar,
+      .card-header .btn,
+      .card-header .btn-group,
+      .filters-row,
+      #tableAlert,
+      #pageInfo,
+      .pagination-wrap {
+        display: none !important;
+      }
+
+      .app-main,
+      .app-content,
+      .container-fluid,
+      .card,
+      .card-body {
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+
+      .table {
+        font-size: 12px;
+      }
+    }
+  </style>
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 <div class="app-wrapper">
@@ -48,39 +76,49 @@
     <div class="app-content">
       <div class="container-fluid">
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Danh sach diem</h3></div>
+          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h3 class="card-title mb-0">Danh sach diem</h3>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-success btn-sm" onclick="exportExcel()">
+                <i class="bi bi-file-earmark-excel"></i> Xuat Excel
+              </button>
+              <button class="btn btn-outline-primary btn-sm" onclick="printGradeTable()">
+                <i class="bi bi-printer"></i> Print / PDF
+              </button>
+            </div>
+          </div>
           <div class="card-body">
             <div id="tableAlert" class="alert alert-danger d-none"></div>
-            <div class="mb-3">
-              <input
-                type="text"
-                id="studentSearch"
-                class="form-control"
-                placeholder="Tim theo ten hoac ma sinh vien..."
-                oninput="filterRows()"
-              />
-            </div>
-            <div class="row g-3 mb-3">
-              <div class="col-md-6">
+            <div class="row g-3 mb-3 filters-row">
+              <div class="col-lg-4">
+                <input
+                  type="text"
+                  id="studentSearch"
+                  class="form-control"
+                  placeholder="Tim theo ten sinh vien, lop hoc..."
+                  oninput="filterRows()"
+                />
+              </div>
+              <div class="col-lg-4">
                 <select id="subjectFilter" class="form-select" onchange="filterRows()">
                   <option value="">Tat ca mon hoc</option>
                 </select>
               </div>
-              <div class="col-md-6">
+              <div class="col-lg-4">
                 <select id="classFilter" class="form-select" onchange="filterRows()">
                   <option value="">Tat ca lop hoc</option>
                 </select>
               </div>
             </div>
             <div class="table-responsive">
-              <table class="table table-bordered table-striped">
+              <table class="table table-bordered table-striped" id="gradeExportTable">
                 <thead>
                   <tr id="gradeHeader"></tr>
                 </thead>
                 <tbody id="gradeTable"></tbody>
               </table>
             </div>
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-center pagination-wrap">
               <div id="pageInfo"></div>
               <div class="btn-group">
                 <button class="btn btn-outline-primary btn-sm" onclick="prevPage()">Prev</button>
@@ -101,6 +139,7 @@
 let rows = [];
 let filteredRows = [];
 let components = [];
+let summaries = [];
 let currentPage = 1;
 const pageSize = 10;
 
@@ -111,41 +150,68 @@ function showAlert(message) {
 }
 
 async function loadGrades() {
-  const [gradeRes, componentRes] = await Promise.all([
+  const [gradeRes, componentRes, summaryRes] = await Promise.all([
     fetch('/api/grades/component-grades').catch(() => null),
-    fetch('/api/grade-components').catch(() => null)
+    fetch('/api/grade-components').catch(() => null),
+    fetch('/api/grades/summaries').catch(() => null)
   ]);
 
-  if (!gradeRes || !gradeRes.ok || !componentRes || !componentRes.ok) {
+  if (!gradeRes || !gradeRes.ok || !componentRes || !componentRes.ok || !summaryRes || !summaryRes.ok) {
     showAlert('Khong the tai bang diem');
     return;
   }
 
   const grades = await gradeRes.json();
   components = await componentRes.json();
-  components.sort((a, b) => (a.weightPercentage ?? 0) - (b.weightPercentage ?? 0));
+  summaries = await summaryRes.json();
+  components.sort((a, b) => Number(a.weightPercentage ?? 0) - Number(b.weightPercentage ?? 0));
 
   const grouped = new Map();
   for (const g of grades) {
     const key = `${g.studentId || ''}|${g.subjectId || ''}`;
     if (!grouped.has(key)) {
-        grouped.set(key, {
-          studentId: g.studentId || '',
-          studentName: g.studentName || '',
-          className: g.className || '',
-          subjectId: g.subjectId || '',
-          subjectName: g.subjectName || '',
-          scores: {}
-        });
+      grouped.set(key, {
+        studentId: g.studentId || '',
+        studentName: g.studentName || '',
+        className: g.className || '',
+        subjectId: g.subjectId || '',
+        subjectName: g.subjectName || '',
+        scores: {}
+      });
     }
     if (g.componentId) {
       grouped.get(key).scores[g.componentId] = g.score;
     }
   }
 
-  rows = Array.from(grouped.values());
+  for (const summary of summaries) {
+    const key = `${summary.studentId || ''}|${summary.subjectId || ''}`;
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        studentId: summary.studentId || '',
+        studentName: summary.studentName || '',
+        className: summary.className || '',
+        subjectId: summary.subjectId || '',
+        subjectName: summary.subjectName || '',
+        scores: {}
+      });
+    }
+    const row = grouped.get(key);
+    row.totalScore = summary.totalScore;
+    row.letterGrade = summary.letterGrade;
+    row.gpaValue = summary.gpaValue;
+    row.result = summary.result;
+  }
+
+  rows = Array.from(grouped.values()).sort((a, b) => {
+    const classCompare = (a.className || '').localeCompare(b.className || '', 'vi');
+    if (classCompare !== 0) {
+      return classCompare;
+    }
+    return (a.studentName || '').localeCompare(b.studentName || '', 'vi');
+  });
   populateFilters();
-  filteredRows = rows;
+  filteredRows = [...rows];
   currentPage = 1;
   renderHeader();
   renderTable();
@@ -159,7 +225,7 @@ function filterRows() {
   filteredRows = rows.filter(r => {
     const matchesKeyword = !keyword || (
       (r.studentName || '').toLowerCase().includes(keyword) ||
-      (r.studentId || '').toLowerCase().includes(keyword)
+      (r.className || '').toLowerCase().includes(keyword)
     );
     const matchesSubject = !subjectId || r.subjectId === subjectId;
     const matchesClass = !className || r.className === className;
@@ -186,12 +252,11 @@ function populateFilters() {
 
 function renderHeader() {
   const header = document.getElementById('gradeHeader');
-  header.innerHTML = '';
   header.innerHTML = '<th>Sinh vien</th><th>Lop</th><th>Mon hoc</th>';
   for (const c of components) {
-    const title = `${c.componentName || ''} (${c.weightPercentage || 0}%)`;
-    header.innerHTML += `<th>${title}</th>`;
+    header.innerHTML += `<th>${c.componentName || ''} (${c.weightPercentage || 0}%)</th>`;
   }
+  header.innerHTML += '<th>Diem TB</th><th>Diem chu</th><th>GPA</th><th>Ket qua</th>';
 }
 
 function renderTable() {
@@ -201,16 +266,22 @@ function renderTable() {
   const pageItems = filteredRows.slice(start, start + pageSize);
   for (const r of pageItems) {
     const row = document.createElement('tr');
-    let cells = `<td>${r.studentName}</td><td>${r.className || ''}</td><td>${r.subjectName}</td>`;
+    let cells = `<td>${r.studentName || ''}</td><td>${r.className || ''}</td><td>${r.subjectName || ''}</td>`;
     for (const c of components) {
       const score = r.scores[c.id];
       cells += `<td>${score ?? '-'}</td>`;
     }
+    cells += `
+      <td>${r.totalScore ?? '-'}</td>
+      <td>${r.letterGrade ?? '-'}</td>
+      <td>${r.gpaValue ?? '-'}</td>
+      <td>${r.result ?? '-'}</td>
+    `;
     row.innerHTML = cells;
     tbody.appendChild(row);
   }
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
-  document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${totalPages}`;
+  document.getElementById('pageInfo').textContent = `Trang ${currentPage} / ${totalPages} - ${filteredRows.length} dong`;
 }
 
 function prevPage() {
@@ -226,6 +297,47 @@ function nextPage() {
     currentPage++;
     renderTable();
   }
+}
+
+function exportExcel() {
+  const headers = ['Sinh vien', 'Lop', 'Mon hoc', ...components.map(c => `${c.componentName} (${c.weightPercentage || 0}%)`), 'Diem TB', 'Diem chu', 'GPA', 'Ket qua'];
+  const lines = [headers];
+
+  for (const row of filteredRows) {
+    const values = [
+      row.studentName || '',
+      row.className || '',
+      row.subjectName || ''
+    ];
+    for (const component of components) {
+      values.push(row.scores[component.id] ?? '');
+    }
+    values.push(row.totalScore ?? '', row.letterGrade ?? '', row.gpaValue ?? '', row.result ?? '');
+    lines.push(values);
+  }
+
+  const htmlTable = `
+    <table>
+      <thead>
+        <tr>${headers.map(item => `<th>${item}</th>`).join('')}</tr>
+      </thead>
+      <tbody>
+        ${lines.slice(1).map(line => `<tr>${line.map(item => `<td>${item}</td>`).join('')}</tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+  const blob = new Blob(['\ufeff', htmlTable], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  const link = document.createElement('a');
+  const subjectName = document.getElementById('subjectFilter').selectedOptions[0]?.textContent || 'tat-ca-mon';
+  const filename = `bang-diem-${subjectName.replace(/[^\w\s-]/g, '').replace(/\s+/g, '-').toLowerCase()}.xls`;
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function printGradeTable() {
+  window.print();
 }
 
 loadGrades();
